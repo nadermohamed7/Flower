@@ -33,8 +33,8 @@ const GIFT_CONFIG = {
   showBigInitial: true,        // the big faded background letter
   bigInitialLetter: "",        // "" = first letter of recipientName
   bigInitialOpacity: 0.15,     // how faded it is (0.0–1.0)
-  bigInitialHeight: 10.6,      // its size in the scene
-  bigInitialZ: -4.6            // how far behind the bouquet it floats
+  bigInitialHeight: 9.8,       // its size in the scene
+  bigInitialZ: -4.2            // how far behind the bouquet it floats
 };
 ```
 
@@ -50,7 +50,7 @@ perfect gift vibe (e.g. your favourite piano piece, royalty-free).
 
 ## Experience & controls
 
-- **Intro overlay** — “For Hana — Tap to Open” (browsers require a tap before audio).
+- **Intro overlay** — a simple “Open” card (browsers require a tap before audio).
 - **Bloom sequence** — smoke rushes in, five lilies fill and unfold in stagger
   (procedural recurved petals with midrib, throat glow, white rims, veins, speckles,
   caustic shimmer, and golden stamens), plus two closed buds and swaying greenery.

@@ -140,7 +140,7 @@
     border:1px solid rgba(255,182,213,.45);
     background:linear-gradient(180deg,rgba(255,120,180,.20),rgba(231,84,143,.10));
     color:var(--pink-bright);
-    font-family:inherit;font-size:1rem;font-style:italic;letter-spacing:.06em;
+    font-family:inherit;font-size:1.35rem;font-style:italic;letter-spacing:.14em;
     text-shadow:0 0 12px rgba(255,150,200,.6);
     animation:pillPulse 2.2s ease-in-out infinite;
   }
@@ -179,20 +179,10 @@
   .controls button.muted .waves{display:none}
   .controls button.muted .slash{display:block}
 
-  .hint{
-    position:fixed;z-index:15;left:max(18px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));
-    font-size:.72rem;font-style:italic;letter-spacing:.08em;
-    color:rgba(255,214,232,.55);
-    text-shadow:0 1px 8px rgba(0,0,0,.9);
-    opacity:0;transition:opacity 1.2s ease 1.2s;pointer-events:none;
-  }
-  body.opened .hint{opacity:1;animation:hintSettle 1.4s ease 8s forwards}
-  @keyframes hintSettle{to{opacity:.38}}
 
   @media (max-width:640px){
     .intro-card{padding:32px 26px 28px}
     .nameplate{padding-top:2px}
-    .hint{display:none}
   }
   @media (prefers-reduced-motion:reduce){
     .intro-card,.open-pill{animation:none}
@@ -246,10 +236,7 @@
       <circle cx="32" cy="32" r="4.5" fill="#ffd6e8"/>
       <circle cx="32" cy="32" r="2" fill="#e7548f"/>
     </svg>
-    <p class="intro-small">For</p>
-    <h2 id="introName">Hana</h2>
-    <p class="ar" lang="ar" dir="rtl">هدية لـ <span id="introNameAr">Hana</span> — اضغط للفتح</p>
-    <span class="open-pill">Tap to Open&nbsp; ❀</span>
+    <span class="open-pill">Open</span>
     <p class="fallback" id="loadFallback" hidden>The flowers need an internet connection to load — please reload.</p>
   </div>
 </div>
@@ -274,8 +261,6 @@
   </button>
 </div>
 
-<p class="hint">Drag to look around · Scroll or pinch to zoom</p>
-
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -299,8 +284,8 @@ const GIFT_CONFIG = {
   showBigInitial: true,
   bigInitialLetter: "",               // "" = first letter of recipientName (→ "H" for Hana)
   bigInitialOpacity: 0.15,            // faded background presence (0.0 – 1.0)
-  bigInitialHeight: 10.6,             // world-space height of the letter
-  bigInitialZ: -4.6                   // how far behind the bouquet it floats
+  bigInitialHeight: 9.8,              // world-space height of the letter
+  bigInitialZ: -4.2                   // how far behind the bouquet it floats
 };
 
 /* ---------------------------------------------------------------------
@@ -336,8 +321,6 @@ const $ = (id) => document.getElementById(id);
 const nameplate = $('nameplate');
 $('recipientName').textContent = GIFT_CONFIG.recipientName;
 $('subtitle').textContent = GIFT_CONFIG.subtitle;
-$('introName').textContent = GIFT_CONFIG.recipientName;
-$('introNameAr').textContent = GIFT_CONFIG.recipientName;
 document.title = `For ${GIFT_CONFIG.recipientName} — A Glowing Lily Gift`;
 if (GIFT_CONFIG.rtl) {
   document.documentElement.lang = 'ar';
@@ -358,13 +341,15 @@ const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0x030205, 0.012);
 
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
-const CAMERA_TARGET = new THREE.Vector3(0, 2.35, 0);
+const CAMERA_TARGET = new THREE.Vector3(0, 2.6, 0);
 
 function frameDistance() {
   const a = window.innerWidth / Math.max(1, window.innerHeight);
-  if (a < 0.7) return 15.5;
-  if (a < 1.05) return 13.2;
-  return 11.4;
+  // Close framing so the bouquet fills the screen like a photo
+  // (on phones the outer petals may crop slightly at the edges, as in the reference)
+  if (a < 0.7) return 9.6;
+  if (a < 1.05) return 10.6;
+  return 11.0;
 }
 let startDistance = frameDistance();
 let dollyFromDistance = startDistance * 1.07;
@@ -488,7 +473,7 @@ const LILY_VERT = /* glsl */`
     float dr = uLength * aPetalScale * (sin(openAng) + curlR * 2.4 * pow(sSafe, 1.4));
     float dy = uLength * aPetalScale * (cos(openAng) - curlY * 3.0 * s2);
 
-    float profile = pow(max(sin(3.14159265 * pow(sSafe, 1.15)), 0.0), 0.9);
+    float profile = pow(max(sin(3.14159265 * pow(sSafe, 1.2)), 0.0), 0.8);
     float width = uWidth * aPetalScale * profile * mix(0.30, 1.0, bloom);
     float across = v * width;
 
@@ -508,7 +493,7 @@ const LILY_VERT = /* glsl */`
     vec3 worldPos = uCenter + (uRot * vec4(localPos, 1.0)).xyz;
 
     /* --- procedural petal shading (Stargazer pattern) --- */
-    float midrib = exp(-pow(v / 0.10, 2.0)) * smoothstep(0.95, 0.30, s);
+    float midrib = exp(-pow(v / 0.20, 2.0)) * smoothstep(0.95, 0.30, s); // broad pale centre rib, as in the reference
     float throat = smoothstep(0.32, 0.02, s);
     float rimEdge = smoothstep(0.72, 1.0, abs(v)) * smoothstep(0.30, 0.80, s);
     float rim = max(rimEdge, smoothstep(0.93, 1.0, s));
@@ -519,10 +504,10 @@ const LILY_VERT = /* glsl */`
     vec2 cell = floor(spUV);
     float h1 = hash12(cell);
     float speckle = smoothstep(0.22, 0.06, distance(fract(spUV), vec2(h1, hash12(cell + 19.19))))
-                  * step(0.70, h1) * throat * smoothstep(0.02, 0.12, s);
+                  * step(0.70, h1) * smoothstep(0.55, 0.15, s) * smoothstep(0.02, 0.12, s);
 
-    vec3 deep = vec3(0.42, 0.015, 0.18);
-    vec3 pink = vec3(0.93, 0.13, 0.42);
+    vec3 deep = vec3(0.34, 0.010, 0.15);
+    vec3 pink = vec3(0.88, 0.10, 0.40);
     vec3 rimCol = vec3(1.0, 0.84, 0.90);
     vec3 midCol = vec3(1.0, 0.72, 0.80);
     vec3 throatCol = vec3(0.92, 0.92, 0.52);
@@ -678,7 +663,7 @@ const SPARK_VERT = /* glsl */`
     vRand = aRand;
     vAlpha = uOpacity * (0.12 + 0.88 * tw);
     vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
-    float worldSize = (0.035 + aRand * 0.05) * (0.6 + 0.7 * tw);
+    float worldSize = (0.05 + aRand * 0.075) * (0.6 + 0.7 * tw);
     gl_PointSize = worldSize * uPointScale / max(0.1, -mvPosition.z);
     gl_Position = projectionMatrix * mvPosition;
   }
@@ -759,11 +744,11 @@ function addLily(spec) {
     // Rejection-sample s proportional to width profile -> even surface density
     // (no bright pile-up where the petal narrows at base and tip)
     let s = rand();
-    let profile = Math.pow(Math.max(Math.sin(Math.PI * Math.pow(s, 1.15)), 0), 0.9);
+    let profile = Math.pow(Math.max(Math.sin(Math.PI * Math.pow(s, 1.2)), 0), 0.8);
     let tries = 0;
     while ((profile < 0.05 || rand() > profile) && tries < 10) {
       s = rand();
-      profile = Math.pow(Math.max(Math.sin(Math.PI * Math.pow(s, 1.15)), 0), 0.9);
+      profile = Math.pow(Math.max(Math.sin(Math.PI * Math.pow(s, 1.2)), 0), 0.8);
       tries++;
     }
     const v = rand() * 2 - 1;
@@ -894,14 +879,14 @@ function addLily(spec) {
 
 const LILY_SPECS = [
   // hero lily — centre stage, face turned up toward the viewer
-  { center: [0, 2.90, 0.70],     dir: [0, 0.30, 1],        length: 2.00, width: 0.62, count: 7200, delay: 0.60, pointSize: 0.088, roll: 0.4 },
-  { center: [-2.30, 3.50, -0.20], dir: [-0.55, 0.45, 0.75], length: 1.65, width: 0.54, count: 5200, delay: 1.20, pointSize: 0.080, roll: 1.1 },
-  { center: [2.30, 3.30, -0.10], dir: [0.60, 0.40, 0.70],  length: 1.70, width: 0.55, count: 5200, delay: 1.45, pointSize: 0.080, roll: 2.0 },
-  { center: [-1.70, 1.50, 0.90], dir: [-0.40, 0.18, 1],    length: 1.35, width: 0.46, count: 4200, delay: 1.75, pointSize: 0.076, roll: 0.8 },
-  { center: [1.70, 1.35, 0.80],  dir: [0.45, 0.12, 1],     length: 1.40, width: 0.47, count: 4200, delay: 1.95, pointSize: 0.076, roll: 1.6 },
-  // closed buds — same petal shader, bloom capped low, greener blush
-  { center: [-3.05, 4.50, -0.60], dir: [-0.35, 1, 0.35], length: 1.30, width: 0.34, count: 3200, delay: 2.30, pointSize: 0.065, budMix: 0.65, maxBloom: 0.22, roll: 0.5 },
-  { center: [3.10, 4.30, -0.70], dir: [0.38, 1, 0.30],  length: 1.20, width: 0.32, count: 3000, delay: 2.50, pointSize: 0.065, budMix: 0.65, maxBloom: 0.20, roll: 1.4 }
+  { center: [-0.25, 3.55, 0.65], dir: [-0.08, 0.32, 1],    length: 2.15, width: 0.72, count: 7600, delay: 0.60, pointSize: 0.088, roll: 0.4 },
+  { center: [-1.15, 1.95, 0.95], dir: [-0.35, 0.22, 1],    length: 1.85, width: 0.64, count: 6200, delay: 1.35, pointSize: 0.084, roll: 1.2 },
+  { center: [1.25, 2.75, 0.05],  dir: [0.45, 0.35, 0.80],  length: 1.60, width: 0.56, count: 5200, delay: 1.70, pointSize: 0.078, roll: 2.0 },
+  { center: [-1.45, 4.15, -0.55], dir: [-0.50, 0.50, 0.60], length: 1.55, width: 0.54, count: 4800, delay: 1.05, pointSize: 0.075, roll: 0.9 },
+  { center: [1.05, 1.35, 0.75],  dir: [0.40, 0.15, 1],     length: 1.40, width: 0.50, count: 4400, delay: 2.00, pointSize: 0.074, roll: 1.6 },
+  // closed buds — same petal shader, bloom capped low, greener blush (the tall right bud echoes the reference)
+  { center: [1.85, 3.75, -0.35], dir: [0.28, 1, 0.40],  length: 1.55, width: 0.40, count: 3400, delay: 2.30, pointSize: 0.070, budMix: 0.60, maxBloom: 0.28, roll: 0.5 },
+  { center: [-2.00, 3.10, -0.65], dir: [-0.30, 1, 0.30], length: 1.25, width: 0.34, count: 2800, delay: 2.50, pointSize: 0.065, budMix: 0.65, maxBloom: 0.22, roll: 1.3 }
 ];
 for (const spec of LILY_SPECS) addLily(spec);
 
@@ -923,7 +908,7 @@ let greeneryMat = null;
   };
 
   // Stems: bouquet base → back of each flower head.
-  const base = [0, -1.75, -0.4];
+  const base = [0, -2.15, -0.4];
   for (const rec of lilyRecords) {
     const spec = rec.spec;
     const dirV = new THREE.Vector3(...spec.dir).normalize();
@@ -949,10 +934,10 @@ let greeneryMat = null;
   const leafCount = 11;
   for (let li = 0; li < leafCount; li++) {
     const side = li % 2 === 0 ? -1 : 1;
-    const p0 = [range(-0.8, 0.8), -1.55 + rand() * 0.3, range(-0.7, 0.1)];
+    const p0 = [range(-0.8, 0.8), -2.05 + rand() * 0.3, range(-0.7, 0.1)];
     const p1 = [side * range(1.0, 1.9), range(1.6, 3.4), range(-1.3, -0.2)];
-    const p2 = [side * range(2.9, 4.6), range(0.1, 2.6), range(-1.4, 0.3)];
-    const maxW = range(0.26, 0.40);
+    const p2 = [side * range(2.1, 3.4), range(-0.3, 2.2), range(-1.4, 0.3)];
+    const maxW = range(0.32, 0.48);
     const delay = li / leafCount;
     const n = Math.round(600 * QUALITY);
     for (let i = 0; i < n; i++) {
@@ -1038,7 +1023,7 @@ let smokeMat = null;
    ===================================================================== */
 let sparkMat = null;
 (function buildSparks() {
-  const count = Math.round(650 * QUALITY);
+  const count = Math.round(380 * QUALITY);
   const positions = new Float32Array(count * 3);
   const rands = new Float32Array(count);
   for (let i = 0; i < count; i++) {
@@ -1068,7 +1053,7 @@ let sparkMat = null;
    then filled with the same diamond points as the petals.
    ===================================================================== */
 const bigInitialGroup = new THREE.Group();
-bigInitialGroup.position.set(0, 2.15, GIFT_CONFIG.bigInitialZ);
+bigInitialGroup.position.set(0, 2.3, GIFT_CONFIG.bigInitialZ);
 scene.add(bigInitialGroup);
 let bigInitialMats = [];
 
