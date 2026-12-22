@@ -58,4 +58,16 @@ perfect gift vibe (e.g. your favourite piano piece, royalty-free).
 - **Bottom-right buttons** — mute/unmute music and replay the whole animation.
 - **Drag / pinch / scroll** to orbit and zoom around the bouquet.
 
+## Python (Pygame) version
+
+`gift_python.py` is a lightweight 2D version of the same gift — one front-facing
+diamond-point lily with a bud, smoke and sparkles:
+
+```bash
+pip install pygame
+python gift_python.py
+```
+
+Click **Open** to bloom, press `R` to replay, `M` for the mute label, `Esc` to quit.
+
 Built with vanilla HTML/CSS/JS + Three.js (CDN import map). Works on phones and laptops.
